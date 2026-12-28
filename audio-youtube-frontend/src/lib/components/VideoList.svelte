@@ -33,20 +33,18 @@
     {@const position = live ? live.position : history?.position || 0}
     <article class="video-card" class:current={selected}>
       <div class="card-controls">
-        <button class="btn btn-sm btn-neutral card-play" on:click={() => toggle(video)} aria-label={`${selected && $videoStore.playing ? "Pause" : position > 0 && !history?.completed ? "Resume" : "Play"} ${video.title}`}>{selected && $videoStore.playing ? "Pause" : position > 0 && !history?.completed ? "Resume" : "Play"}</button>
+        <button class="btn small-btn card-play" class:second={!(selected && $videoStore.playing)} on:click={() => toggle(video)} aria-label={`${selected && $videoStore.playing ? "Pause" : position > 0 && !history?.completed ? "Resume" : "Play"} ${video.title}`}>{selected && $videoStore.playing ? "Pause" : position > 0 && !history?.completed ? "Resume" : "Play"}</button>
         <span class="card-time" aria-label={`${time(position)} elapsed${duration ? ` of ${time(duration)}` : ""}`}>{time(position)} / {duration ? time(duration) : "—:—"}</span>
       </div>
-      <input class="card-progress" type="range" min="0" max={duration || 1} step="1" value={position}
-        style={`--progress: ${duration ? Math.min(100, position / duration * 100) : 0}%`}
+      <input class="card-progress" class:zero={!position} type="range" min="0" max={duration || 1} step="1" value={position}
+        style={`--progress: ${duration && position ? `calc(8px + (100% - 16px) * ${Math.min(1, position / duration)})` : "0px"}`}
         on:input={(event) => seek(video, event)} disabled={!duration}
         aria-label={`Playback position for ${video.title}`} />
+      <div class="card-title">
       <button class="video-title" title={video.title} on:click={() => toggle(video)}>{video.title}</button>
-      {#if live?.error}<p class="card-error" role="alert">{live.error} <button class="text-button" on:click={() => videoStore.retryPlayback()}>Retry playback</button></p>
-      {:else if live?.buffering}<p class="muted" role="status">Loading audio…</p>{/if}
-      <div class="card-meta">
         {#if history?.completed}<span class="finished-label">Finished</span>{/if}
         <details class="item-menu">
-          <summary aria-label={`Actions for ${video.title}`}>•••</summary>
+          <summary aria-label={`Actions for ${video.title}`}><svg width="18" height="4" viewBox="0 0 18 4" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="2" /><circle cx="9" cy="2" r="2" /><circle cx="16" cy="2" r="2" /></svg></summary>
           <div class="item-actions">
             {#if video.channelId}<button class="channel-link" on:click={() => { dispatch("channel"); void videoStore.showChannel({ id: video.channelId, name: video.channelTitle || "Channel" }); }}>{video.channelTitle || "Channel"}</button>{/if}
             <span class="video-date">{date(video.timestamp)}</span>
@@ -59,6 +57,8 @@
           </div>
         </details>
       </div>
+      {#if live?.error}<p class="card-error" role="alert">{live.error} <button class="text-button" on:click={() => videoStore.retryPlayback()}>Retry playback</button></p>
+      {:else if live?.buffering}<p class="muted" role="status">Loading audio…</p>{/if}
     </article>
   {/each}
 </div>
