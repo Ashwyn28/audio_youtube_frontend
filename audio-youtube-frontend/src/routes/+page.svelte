@@ -135,11 +135,11 @@
 
   <main id="main-content" class="workspace">
     <nav class="channel-nav" aria-label="Saved channels">
-      <button class="btn btn-sm btn-outline channel-pill add-channel" aria-label="Add or manage channels" aria-expanded={panel === "channels"} on:click={() => togglePanel("channels")}>
+      <button class="channel-pill add-channel" aria-label="Add or manage channels" aria-expanded={panel === "channels"} on:click={() => togglePanel("channels")}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
       </button>
       {#each $videoStore.channels as channel (channel.id)}
-        <button class="btn btn-sm btn-outline channel-pill" class:active={!panel && $videoStore.view === "channel" && $videoStore.selectedChannel?.id === channel.id} on:click={() => { panel = ""; void videoStore.showChannel(channel); }}>{channel.name}</button>
+        <button class="channel-pill" class:active={!panel && $videoStore.view === "channel" && $videoStore.selectedChannel?.id === channel.id} on:click={() => { panel = ""; void videoStore.showChannel(channel); }}>{channel.name}</button>
       {/each}
       {#if $videoStore.view !== "feed" || panel}
         <button class="text-button all-channels" on:click={() => { panel = ""; query = ""; void videoStore.showFeed(); }}>All channels</button>
@@ -155,9 +155,9 @@
         <div class="panel-heading"><h1 id="channels-heading">Your channels</h1><span class="muted">{$videoStore.channels.length}/30</span></div>
         <form class="channel-form" on:submit|preventDefault={findChannels}>
           <label for="channel-search">Find a channel to add</label>
-          <div class="input-action"><input id="channel-search" bind:value={channelQuery} maxlength="200" placeholder="Channel name" required /><button class="primary-button" disabled={channelLoading || !channelQuery.trim()}>{channelLoading ? "Searching…" : "Find channels"}</button></div>
+          <div class="input-action"><input id="channel-search" class="field" bind:value={channelQuery} maxlength="200" placeholder="Channel name" required /><button class="btn" disabled={channelLoading || !channelQuery.trim()}>{channelLoading ? "Searching…" : "Find channels"}</button></div>
         </form>
-        {#if channelResults.length}<ul class="plain-list channel-results">{#each channelResults as channel (channel.id)}<li><span>{channel.name}</span><button class="secondary-button" disabled={$videoStore.channels.some((item) => item.id === channel.id)} on:click={() => saveChannel(channel)}>{$videoStore.channels.some((item) => item.id === channel.id) ? "Saved" : "Add channel"}</button></li>{/each}</ul>{/if}
+        {#if channelResults.length}<ul class="plain-list channel-results">{#each channelResults as channel (channel.id)}<li><span>{channel.name}</span><button class="btn second small-btn" disabled={$videoStore.channels.some((item) => item.id === channel.id)} on:click={() => saveChannel(channel)}>{$videoStore.channels.some((item) => item.id === channel.id) ? "Saved" : "Add channel"}</button></li>{/each}</ul>{/if}
         {#if channelsSearched && !channelResults.length}<p class="muted small" role="status">No channels found. Try another name.</p>{/if}
         <ul class="plain-list saved-channel-list">{#each $videoStore.channels as channel, i (channel.id)}<li><button class="list-title" on:click={() => { panel = ""; void videoStore.showChannel(channel); }}>{channel.name}</button><div class="row-actions"><button aria-label={`Move ${channel.name} earlier`} disabled={i === 0} on:click={() => videoStore.moveChannel(i, i - 1)}>↑</button><button aria-label={`Move ${channel.name} later`} disabled={i === $videoStore.channels.length - 1} on:click={() => videoStore.moveChannel(i, i + 1)}>↓</button><button aria-label={`Remove ${channel.name}`} on:click={() => videoStore.removeChannel(channel.id)}>Remove</button></div></li>{/each}</ul>
         {#if !$videoStore.channels.length}<p class="empty-state">Add your first channel to build a feed.</p>{/if}
@@ -165,8 +165,8 @@
     {:else if panel === "queue"}
       <section class="library-panel" aria-labelledby="queue-heading">
         <div class="panel-heading"><h1 id="queue-heading">Queue</h1><button class="text-button" disabled={!$videoStore.queue.length} on:click={() => videoStore.clearQueue()}>Clear queue</button></div>
-        <label class="preference"><input type="checkbox" checked={$videoStore.autoplay} on:change={(event) => videoStore.setAutoplay(event.currentTarget.checked)} /> Automatically play the next item</label>
-        <ol class="plain-list queue-list">{#each $videoStore.queue as video, i}<li class:current={i === $videoStore.currentIndex}><button class="list-title" on:click={() => videoStore.select(i)}>{i === $videoStore.currentIndex ? "Now playing · " : ""}{video.title}<small>{video.channelTitle}</small></button><div class="row-actions"><button aria-label={`Move ${video.title} earlier`} disabled={i <= $videoStore.currentIndex + 1} on:click={() => videoStore.moveQueued(i, i - 1)}>↑</button><button aria-label={`Move ${video.title} later`} disabled={i <= $videoStore.currentIndex || i === $videoStore.queue.length - 1} on:click={() => videoStore.moveQueued(i, i + 1)}>↓</button><button aria-label={`Remove ${video.title} from queue`} disabled={i === $videoStore.currentIndex} on:click={() => videoStore.removeQueued(i)}>Remove</button></div></li>{/each}</ol>
+        <label class="preference">Automatically play the next item <input type="checkbox" class="switch" checked={$videoStore.autoplay} on:change={(event) => videoStore.setAutoplay(event.currentTarget.checked)} /></label>
+        <ol class="plain-list queue-list">{#each $videoStore.queue as video, i}<li class:current={i === $videoStore.currentIndex}><button class="list-title" on:click={() => videoStore.select(i)}>{i === $videoStore.currentIndex ? "Now playing: " : ""}{video.title}<small>{video.channelTitle}</small></button><div class="row-actions"><button aria-label={`Move ${video.title} earlier`} disabled={i <= $videoStore.currentIndex + 1} on:click={() => videoStore.moveQueued(i, i - 1)}>↑</button><button aria-label={`Move ${video.title} later`} disabled={i <= $videoStore.currentIndex || i === $videoStore.queue.length - 1} on:click={() => videoStore.moveQueued(i, i + 1)}>↓</button><button aria-label={`Remove ${video.title} from queue`} disabled={i === $videoStore.currentIndex} on:click={() => videoStore.removeQueued(i)}>Remove</button></div></li>{/each}</ol>
         {#if !$videoStore.queue.length}<p class="empty-state">Your queue is empty. Open an item’s menu to add a listen.</p>{/if}
       </section>
     {:else if panel === "saved"}
@@ -176,18 +176,18 @@
     {:else if panel === "settings"}
       <section class="library-panel" aria-labelledby="settings-heading">
         <div class="panel-heading"><h1 id="settings-heading">Settings</h1></div>
-        <div class="settings-actions">
-          <label>Speed <select aria-label="Playback speed" value={$videoStore.playbackRate} on:change={(event) => videoStore.setPlaybackRate(Number(event.currentTarget.value))}>
+        <div class="settings-actions settings-box">
+          <label>Speed <select class="field" aria-label="Playback speed" value={$videoStore.playbackRate} on:change={(event) => videoStore.setPlaybackRate(Number(event.currentTarget.value))}>
             {#each [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as rate}<option value={rate}>{rate}×</option>{/each}
           </select></label>
-          <label>Sleep timer <select aria-label="Sleep timer" bind:value={sleepChoice} on:change={sleepChanged}>
+          <label>Sleep timer <select class="field" aria-label="Sleep timer" bind:value={sleepChoice} on:change={sleepChanged}>
             <option value="off">Off</option><option value="15">15 minutes</option><option value="30">30 minutes</option>
             <option value="60">60 minutes</option><option value="episode">End of episode</option>
           </select></label>
         </div>
         {#if $videoStore.sleepUntil}<p class="muted small" role="status">Playback stops at {new Date($videoStore.sleepUntil).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}.</p>{/if}
         <p class="muted small">Your channels, queue, saved items, and progress stay on this device.</p>
-        <div class="settings-actions"><button class="secondary-button" on:click={exportLibrary}>Export library</button><button class="secondary-button" on:click={() => importInput.click()}>Import library</button><input class="sr-only" type="file" accept="application/json,.json" bind:this={importInput} on:change={importLibrary} /><button class="text-button danger" on:click={clearData}>Clear personal data</button></div>
+        <div class="button-row"><button class="btn second" on:click={exportLibrary}>Export library</button><button class="btn second" on:click={() => importInput.click()}>Import library</button><input class="sr-only" type="file" accept="application/json,.json" bind:this={importInput} on:change={importLibrary} /><button class="text-button danger" on:click={clearData}>Clear personal data</button></div>
         <p class="muted small">Import replaces the library on this device. Export a copy first if you want to keep it.</p>
       </section>
     {:else}
@@ -196,7 +196,7 @@
         {#if $videoStore.error}<div class="error-box" role="alert"><p>{$videoStore.error}</p><button class="text-button" on:click={() => videoStore.retry()}>Try again</button></div>{/if}
         <VideoList videos={$videoStore.videos} on:channel={() => panel = ""} />
         {#if $videoStore.loading}<p class="status-text" role="status">Loading…</p>{:else if !$videoStore.error && !$videoStore.videos.length}<p class="empty-state">{$videoStore.view === "feed" && !$videoStore.channels.length ? "Add a channel with + to get started." : "No results yet. Try another search or refresh."}</p>{/if}
-        {#if $videoStore.nextPageToken}<div class="load-more"><button class="secondary-button" disabled={$videoStore.loading} on:click={() => videoStore.loadMore()}>Load more</button></div>{/if}
+        {#if $videoStore.nextPageToken}<div class="load-more"><button class="btn second" disabled={$videoStore.loading} on:click={() => videoStore.loadMore()}>Load more</button></div>{/if}
       </section>
     {/if}
 
@@ -206,10 +206,10 @@
     {#if playbackMode === "audio"}<AudioPlayback />{:else if playbackMode === "youtube"}<YouTubePlayback />{/if}
   </main>
 
-  <form class="search-form" role="search" on:submit|preventDefault={submitSearch}>
+  <div class="search-dock"><form class="search-form" role="search" on:submit|preventDefault={submitSearch}>
     <label class="sr-only" for="video-search">Search videos or paste a YouTube link</label>
-    <input id="video-search" placeholder="Search" bind:value={query} maxlength="2000" />
+    <input id="video-search" class="field" placeholder="Search" bind:value={query} maxlength="2000" />
     {#if query}<button type="button" class="clear-search" aria-label="Clear search and return to feed" on:click={() => { query = ""; panel = ""; void videoStore.showFeed(); }}>×</button>{/if}
-    <button class="btn btn-neutral" disabled={resolving}>{resolving ? "Opening…" : "Search"}</button>
-  </form>
+    <button class="btn" disabled={resolving}>{resolving ? "Opening…" : "Search"}</button>
+  </form></div>
 </div>

@@ -72,10 +72,7 @@
 </script>
 
 <span class="brand-mark" class:live data-testid="brand-mark" data-state={live ? "playing" : "idle"} aria-hidden="true">
-  <picture class="original-mark">
-    <source media="(prefers-color-scheme: dark)" srcset="/audio-youtube-icon-dark.svg" />
-    <img src="/audio-youtube-icon-light.svg" alt="" width="30" height="30" />
-  </picture>
+  <svg class="disc" viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#efa6bf" /><g fill="none" stroke="#1b2145" stroke-width="1.5"><circle cx="18" cy="18" r="17" /><circle class="original-mark" cx="18" cy="18" r="13" /><circle class="original-mark" cx="18" cy="18" r="9" /></g><path class="original-mark" d="M15.5 13.5l7 4.5-7 4.5z" fill="#1b2145" /></svg>
   <svg class="live-spectrum" data-testid="logo-spectrum" viewBox="0 0 32 32" fill="currentColor">
     {#each levels as level, index}
       {@const height = 3 + Math.max(0, Math.min(1, level)) * 23}
@@ -85,15 +82,11 @@
 </span>
 
 <style>
-  .brand-mark { position: relative; display: inline-block; width: 30px; height: 30px; flex: 0 0 30px; }
-  .original-mark, .live-spectrum { position: absolute; inset: 0; width: 30px; height: 30px; transition: opacity 180ms ease, transform 220ms cubic-bezier(.2, .8, .2, 1); }
-  .original-mark { display: block; opacity: 1; transform: scale(1); }
-  .original-mark img { display: block; width: 30px; height: 30px; }
-  .live-spectrum { opacity: 0; transform: scale(.7); }
-  .live .original-mark { opacity: 0; transform: scale(.7); }
-  .live .live-spectrum { opacity: 1; transform: scale(1); }
-  @media (prefers-reduced-motion: reduce) {
-    .original-mark, .live-spectrum { transition: none; transform: none; }
-    .live .original-mark, .live .live-spectrum { transform: none; }
-  }
+  .brand-mark { position: relative; display: inline-block; width: 54px; height: 54px; flex: none; }
+  .disc { display: block; width: 100%; height: 100%; }
+  .live-spectrum { position: absolute; inset: 11px; width: 32px; height: 32px; color: #1b2145; opacity: 0; transition: opacity 180ms ease; }
+  .original-mark { transition: opacity 180ms ease; }
+  .live .original-mark { opacity: 0; }
+  .live .live-spectrum { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .original-mark, .live-spectrum { transition: none; } }
 </style>
