@@ -56,7 +56,7 @@ async function mockAPI(page: Page, failFirstFeed = false) {
 async function openApp(page: Page, failFirstFeed = false) {
   await mockAPI(page, failFirstFeed);
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'AudioTube home' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'orbbits audio home' })).toBeVisible();
 }
 function card(page: Page, title: string) { return page.locator('article').filter({ has: page.getByRole('button', { name: title, exact: true }) }); }
 async function itemAction(page: Page, title: string, action: string) {

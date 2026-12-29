@@ -114,16 +114,16 @@
 </script>
 
 <svelte:head>
-  <title>AudioTube</title>
+  <title>orbbits audio</title>
   <meta name="description" content="Your channels, your queue, your next listen." />
 </svelte:head>
 
 <a class="skip-link" href="#main-content">Skip to content</a>
 <div class="app-shell">
   <header class="app-header">
-    <a href="/" class="brand" on:click|preventDefault={() => { panel = ""; query = ""; void videoStore.showFeed(); }} aria-label="AudioTube home">
+    <a href="/" class="brand" on:click|preventDefault={() => { panel = ""; query = ""; void videoStore.showFeed(); }} aria-label="orbbits audio home">
+      <span>orbbits<i>audio</i></span>
       <BrandMark />
-      <span>AudioTube</span>
     </a>
     <nav class="utility-nav" aria-label="Your library">
       <button class:active={panel === "queue"} aria-expanded={panel === "queue"} on:click={() => togglePanel("queue")}>Queue{upcoming.length ? ` (${upcoming.length})` : ""}</button>
